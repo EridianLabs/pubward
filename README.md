@@ -1,10 +1,12 @@
 # Pubward website
 
-Public pages for the Pubward iOS app, served by GitHub Pages.
+Public pages for the Pubward app, served by GitHub Pages at https://pubward.com (custom domain set in the `CNAME` file; DNS on Cloudflare, records DNS only).
 
-- Home: https://eridianlabs.github.io/pubward/
-- Privacy: https://eridianlabs.github.io/pubward/legal/privacy.html
-- Terms: https://eridianlabs.github.io/pubward/legal/terms.html
-- Support: https://eridianlabs.github.io/pubward/support/
+- Home: https://pubward.com/
+- Privacy: https://pubward.com/legal/privacy.html
+- Terms: https://pubward.com/legal/terms.html
+- Support: https://pubward.com/support/
+
+The old https://eridianlabs.github.io/pubward/ links redirect here with the same path, so builds that still use them keep working. Don't remove the custom domain without a plan for those links.
 
 The same pages also stay at https://eridianlabs.github.io/Round-site/ because app build 10 links there. Keep both in step until a later build switches its links.
