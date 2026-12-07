@@ -2,40 +2,350 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pubward — find a good pub near you</title>
-  <meta name="description" content="Pubward shows what’s open near you, with walking times, quiz nights, beer gardens and photos.">
+  <meta name="description" content="Pubward shows what’s open near you, how far it is to walk, and when it shuts. Quiz nights, beer gardens, dogs welcome and real photos of every pub.">
+  <meta name="theme-color" content="#F8B005">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pubward.com/">
+  <meta property="og:title" content="Pubward — this way to a good night">
+  <meta property="og:description" content="What’s open near you, how far it is to walk, and when it shuts.">
+  <link rel="canonical" href="https://pubward.com/">
   <link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 36rem; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.5; color: #111; }
-    h1 { font-size: 1.75rem; margin-bottom: 0.35rem; }
-    .tag { color: #666; margin-bottom: 1.5rem; }
-    ul { padding-left: 1.2rem; }
-    footer { margin-top: 2.5rem; font-size: 0.9rem; color: #555; }
-    a { color: #111; }
+    @font-face { font-family: "Gabarito"; font-weight: 400 900; font-display: swap; src: url(assets/fonts/gabarito-latin.woff2) format("woff2"); }
+    @font-face { font-family: "Figtree"; font-weight: 300 900; font-display: swap; src: url(assets/fonts/figtree-latin.woff2) format("woff2"); }
+
+    :root {
+      --amber: #F8B005; --amber-deep: #EFA300; --stout: #1E1E1E; --foam: #FFF8E5; --white: #fff;
+      --display: "Gabarito", "Arial Black", sans-serif;
+      --body: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --pad: max(20px, env(safe-area-inset-left, 0px));
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--foam); color: var(--stout); font: 400 18px/1.55 var(--body); overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { font-family: var(--display); font-weight: 900; line-height: .95; letter-spacing: -.025em; text-wrap: balance; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-left: var(--pad); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+    /* ---------- Top bar ---------- */
+    .top { position: absolute; inset: 0 0 auto; z-index: 5; }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; }
+    .brand { display: flex; align-items: center; gap: 4px; font: 900 26px/1 var(--display); letter-spacing: -.02em; text-decoration: none; }
+    .brand svg { width: 46px; height: 46px; margin-left: -8px; }
+    .top nav a { font-weight: 600; font-size: 16px; text-decoration: none; padding: 8px 14px; border-radius: 99px; }
+    .top nav a:hover { background: rgba(30,30,30,.08); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      background: var(--amber);
+      padding: 120px 0 0;
+    }
+    .hero::before { /* sunburst */
+      content: ""; position: absolute; inset: -50%; z-index: -1;
+      background: repeating-conic-gradient(from 0deg at 50% 50%, var(--amber) 0deg 7deg, var(--amber-deep) 7deg 14deg);
+      transform-origin: 50% 50%;
+      left: calc(-50% + 22%); top: calc(-50% + 8%);
+      animation: spin 140s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px 48px; align-items: end; }
+    .hero h1 { font-size: clamp(56px, 9vw, 118px); }
+    .hero h1 em { font-style: normal; color: var(--white); text-shadow: 0 3px 0 var(--stout); -webkit-text-stroke: 0; }
+    .lede { font-size: clamp(19px, 2vw, 23px); max-width: 30ch; margin-top: 22px; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; align-items: center; }
+    .store {
+      display: inline-flex; align-items: center; gap: 12px; background: var(--stout); color: var(--foam);
+      padding: 12px 22px 12px 16px; border-radius: 16px; text-decoration: none; line-height: 1.15;
+    }
+    .store svg { width: 26px; height: 26px; fill: currentColor; }
+    .store small { display: block; font-size: 12px; opacity: .75; letter-spacing: .02em; }
+    .store b { font: 600 19px/1.1 var(--display); }
+    .ghost { font-weight: 600; text-decoration: none; padding: 12px 6px; border-bottom: 2px solid var(--stout); }
+    .ghost:hover { border-bottom-width: 4px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 64px; padding: 0; list-style: none; }
+    .facts li { background: rgba(255,248,229,.65); border-radius: 99px; padding: 6px 14px; font-weight: 600; font-size: 15px; }
+
+    .hero-phone { position: relative; justify-self: center; width: min(340px, 78vw); margin-bottom: -90px; transform: rotate(4deg); }
+    .sign {
+      position: absolute; z-index: 2; background: var(--stout); color: var(--white);
+      font: 600 clamp(16px, 1.6vw, 20px)/1 var(--display); padding: 13px 34px 13px 18px; white-space: nowrap;
+      clip-path: polygon(0 0, 86% 0, 100% 50%, 86% 100%, 0 100%);
+      box-shadow: 0 10px 20px rgba(0,0,0,.2);
+    }
+    .sign i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #3BD16F; margin-right: 8px; vertical-align: 1px; }
+    .sign.s1 { top: 36%; right: -28px; transform: rotate(-4deg); }
+    .sign.s2 { top: 64%; left: -84px; transform: rotate(-6deg); background: var(--white); color: var(--stout); }
+
+    /* ---------- Phone frame ---------- */
+    .phone {
+      position: relative; border-radius: 15% / 7%; padding: 3.2%; background: var(--stout);
+      box-shadow: 0 2px 0 2px #3a3a3a inset, 0 30px 60px -20px rgba(30,30,30,.55), 0 12px 24px -12px rgba(30,30,30,.4);
+    }
+    .phone img { width: 100%; height: auto; aspect-ratio: 1320 / 2868; border-radius: 12.5% / 5.8%; background: #eee; }
+
+    /* ---------- Ticker ---------- */
+    .ticker { background: var(--stout); color: var(--foam); overflow: hidden; position: relative; z-index: 1; }
+    .ticker-track { display: flex; width: max-content; animation: slide 38s linear infinite; }
+    .ticker ul { display: flex; margin: 0; padding: 22px 0; list-style: none; }
+    .ticker li { font: 900 clamp(24px, 3vw, 34px)/1 var(--display); letter-spacing: -.01em; white-space: nowrap; display: flex; align-items: center; }
+    .ticker li::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--amber); margin: 0 28px; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+
+    /* ---------- Features ---------- */
+    .features { padding: 150px 0 60px; }
+    .eyebrow { font: 600 15px/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: #8a5a00; }
+    .features > .wrap > h2 { font-size: clamp(42px, 6.5vw, 76px); margin: 14px 0 0; max-width: 14ch; }
+    .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 72px; align-items: center; padding: 70px 0; }
+    .feature + .feature { border-top: 2px dashed rgba(30,30,30,.15); }
+    .feature:nth-of-type(even) .feature-art { order: 2; }
+    .feature-art { position: relative; display: grid; place-items: center; padding: 30px 0; }
+    .feature-art::before { content: ""; position: absolute; width: min(420px, 90%); aspect-ratio: 1; border-radius: 50%; background: var(--amber); z-index: -1; }
+    .feature:nth-of-type(3n+2) .feature-art::before { border-radius: 38% 62% 55% 45% / 45% 40% 60% 55%; }
+    .feature:nth-of-type(3n) .feature-art::before { border-radius: 24px; transform: rotate(-8deg); }
+    .feature-art { isolation: isolate; }
+    .feature .phone { width: min(290px, 70vw); }
+    .feature:nth-of-type(odd) .phone { transform: rotate(-3deg); }
+    .feature:nth-of-type(even) .phone { transform: rotate(3deg); }
+    .num { font: 900 20px/1 var(--display); display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--stout); color: var(--amber); margin-bottom: 20px; }
+    .feature h3 { font: 900 clamp(34px, 4.4vw, 54px)/1 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+    .feature p { margin-top: 16px; font-size: 19px; max-width: 34ch; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding: 0; list-style: none; }
+    .chips li { border: 2px solid var(--stout); border-radius: 99px; padding: 4px 13px; font-weight: 600; font-size: 15px; background: var(--white); }
+
+    /* ---------- Say it ---------- */
+    .say { background: var(--stout); color: var(--foam); padding: 100px 0; overflow: hidden; }
+    .say .eyebrow { color: var(--amber); }
+    .quotes { display: grid; gap: 18px; margin-top: 30px; }
+    .quotes p { font: 900 clamp(44px, 8vw, 104px)/.95 var(--display); letter-spacing: -.03em; white-space: nowrap; }
+    .quotes p:nth-child(2) { color: var(--amber); padding-left: 8vw; }
+    .quotes p:nth-child(3) { padding-left: 16vw; }
+    .quotes p span { display: inline-block; transform: rotate(-6deg); }
+
+    /* ---------- Where ---------- */
+    .where { background: var(--amber); padding: 100px 0 110px; position: relative; overflow: hidden; }
+    .where h2 { font-size: clamp(42px, 6.5vw, 76px); max-width: 13ch; }
+    .where > .wrap > p { font-size: 20px; margin-top: 18px; max-width: 40ch; }
+    .post { position: relative; margin-top: 46px; padding-left: 26px; display: grid; gap: 14px; justify-items: start; }
+    .post::before { content: ""; position: absolute; left: 0; top: -14px; bottom: -40px; width: 14px; border-radius: 4px; background: var(--stout); }
+    .post .sign { position: static; font-size: clamp(22px, 3vw, 34px); padding: 18px 70px 18px 26px; transform: none; box-shadow: 0 8px 0 rgba(30,30,30,.25); }
+    .post .sign small { display: block; font: 600 15px/1.3 var(--body); opacity: .75; margin-top: 4px; }
+    .post .sign:nth-child(1) { transform: rotate(-2deg); }
+    .post .sign:nth-child(2) { transform: rotate(1.5deg); background: var(--foam); color: var(--stout); }
+    .post .sign:nth-child(3) { transform: rotate(-1deg); background: var(--white); color: var(--stout); opacity: .9; }
+
+    /* ---------- Promise ---------- */
+    .promise { padding: 96px 0; }
+    .promise .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px; }
+    .card { background: var(--white); border: 2px solid var(--stout); border-radius: 22px; padding: 28px; box-shadow: 6px 6px 0 var(--stout); }
+    .card b { display: block; font: 900 30px/1 var(--display); margin-bottom: 10px; }
+    .promise h2 { font-size: clamp(38px, 5.5vw, 64px); }
+    .pubs { margin-top: 40px; background: var(--stout); color: var(--foam); border-radius: 26px; padding: 34px; display: flex; flex-wrap: wrap; gap: 18px 40px; align-items: center; justify-content: space-between; }
+    .pubs h3 { font: 900 clamp(28px, 3.2vw, 38px)/1.05 var(--display); }
+    .pubs p { opacity: .8; margin-top: 6px; max-width: 46ch; }
+    .pubs a { background: var(--amber); color: var(--stout); font-weight: 600; text-decoration: none; padding: 14px 24px; border-radius: 99px; white-space: nowrap; }
+    .pubs a:hover { background: var(--white); }
+
+    /* ---------- Footer ---------- */
+    footer { background: var(--amber); padding: 56px 0 calc(40px + env(safe-area-inset-bottom, 0px)); font-size: 16px; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: end; }
+    footer .big { font: 900 clamp(54px, 10vw, 120px)/.85 var(--display); letter-spacing: -.04em; display: flex; align-items: center; }
+    footer .big svg { width: 1.1em; height: 1.1em; margin-left: -.12em; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font-weight: 600; }
+    footer .small { margin-top: 14px; opacity: .8; }
+
+    /* ---------- Reveal ---------- */
+    .js .rise { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+    .js .rise.on { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero::before, .ticker-track { animation: none; }
+      .js .rise { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 860px) {
+      .hero { padding-top: 100px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .facts { margin-bottom: 36px; }
+      .hero-phone { width: min(300px, 74vw); margin-bottom: -80px; }
+      .sign.s1 { right: -38px; } .sign.s2 { left: -46px; }
+      .features { padding-top: 130px; }
+      .feature { grid-template-columns: 1fr; padding: 54px 0; gap: 28px; }
+      .feature:nth-of-type(even) .feature-art { order: 0; }
+      .promise .grid { grid-template-columns: 1fr; }
+      .quotes p { white-space: normal; font-size: clamp(40px, 12vw, 64px); }
+      .quotes p:nth-child(2) { padding-left: 4vw; } .quotes p:nth-child(3) { padding-left: 8vw; }
+    }
+    @media (max-width: 420px) {
+      body { font-size: 17px; }
+      .top nav a { padding: 8px 10px; }
+      .sign.s2 { display: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>Pubward</h1>
-  <p class="tag">Find a good pub near you, tonight.</p>
-  <p>A free iPhone app that shows what’s open near you, how far it is to walk, and what’s on: quiz nights, beer gardens, food, dogs welcome, and real photos of each pub.</p>
-  <ul>
-    <li>Open now, with closing times</li>
-    <li>Walking time and a photo map</li>
-    <li>Quiz nights and happy hours</li>
-    <li>Guildford and central London, with more to come</li>
-  </ul>
-  <p>Coming soon to the App Store.</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="pint" viewBox="0 0 1024 1024">
+      <g transform="translate(512 520) scale(1.13) translate(-526 -518)">
+        <path fill="#1E1E1E" d="M342 364C322 430 321 490 350 552C398 648 414 720 405 792C400 830 380 852 381 874C384 898 450 912 513 912C576 912 642 898 645 874C645 852 626 830 619 792C610 720 628 648 674 552C704 490 704 430 683 364L600 330L400 330Z"/>
+        <path fill="#FFFFFF" d="M366 294C354 325 347 345 341 366L372 352C430 330 480 344 530 362C560 373 590 382 630 378C650 376 666 370 684 364C679 345 672 328 665 310L600 384C560 330 560 280 462 280C414 280 384 284 366 294Z"/>
+        <path fill="#FFFFFF" stroke="#F8B005" stroke-width="13" stroke-linejoin="round" d="M354 299C336 262 352 221 394 220C416 220 430 220 436 202C450 170 496 172 512 192C524 207 540 202 548 192C580 158 636 176 644 222C646 240 660 240 674 226C700 214 728 246 716 272C708 290 694 288 680 298C652 318 656 338 648 364C638 398 598 398 586 368C572 336 566 280 462 280C414 280 378 286 354 299Z"/>
+        <path fill="none" stroke="#F8B005" stroke-width="13" stroke-linecap="round" d="M354 299C378 286 414 280 462 280C566 280 572 336 586 368C598 398 638 398 648 364C656 338 652 318 680 298"/>
+        <circle cx="617" cy="446" r="34" fill="#FFFFFF"/><circle cx="583" cy="526" r="18" fill="#FFFFFF"/>
+        <path fill="#FFFFFF" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round" d="M784 128L704 158L738 174L754 208Z"/><circle cx="668" cy="142" r="19" fill="#FFFFFF"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Pubward home"><svg aria-hidden="true"><use href="#pint"/></svg>Pubward</a>
+      <nav><a href="support/">Support</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>This way to a <em>good&nbsp;night.</em></h1>
+          <p class="lede">Pubward shows what’s open near you, how far it is to walk, and when it shuts.</p>
+          <div class="ctas">
+            <span class="store" aria-label="Coming soon to the App Store">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.75.73 1.06 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.32-3.5zM14.2 6.13c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>
+              <span><small>Coming soon to the</small><b>App Store</b></span>
+            </span>
+            <a class="ghost" href="#pubs">Run a pub?</a>
+          </div>
+          <ul class="facts">
+            <li>Free</li><li>No account</li><li>No ads</li><li>Guildford &amp; central London</li>
+          </ul>
+        </div>
+        <div class="hero-phone">
+          <div class="sign s1"><i></i>Open now</div>
+          <div class="sign s2">3 min walk</div>
+          <div class="phone"><img src="assets/screens/1-tonight.jpg" alt="Pubward’s Tonight screen: The March Hare, open until 10pm, about a 3 minute walk, with Share and Go buttons." width="1100" height="2390" fetchpriority="high"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <ul><li>Open now</li><li>Quiz tonight</li><li>Beer gardens</li><li>Dogs welcome</li><li>Until 1am</li><li>Food on</li><li>3 min walk</li><li>Real photos</li></ul>
+        <ul><li>Open now</li><li>Quiz tonight</li><li>Beer gardens</li><li>Dogs welcome</li><li>Until 1am</li><li>Food on</li><li>3 min walk</li><li>Real photos</li></ul>
+      </div>
+    </div>
+
+    <section class="features">
+      <div class="wrap">
+        <p class="eyebrow rise">What it does</p>
+        <h2 class="rise">Less scrolling. More pints.</h2>
+
+        <article class="feature">
+          <div class="feature-art rise"><div class="phone"><img src="assets/screens/2-map.jpg" alt="Pubward’s map of Guildford, with a photo pin for each pub and filters for Open now, Quiz tonight and Garden." loading="lazy" width="1100" height="2390"></div></div>
+          <div class="rise">
+            <span class="num">1</span>
+            <h3>A map made of pubs.</h3>
+            <p>Every pin is a photo, so you can spot the one you like before you’ve read a word. Tap a filter and the rest get out of the way.</p>
+            <ul class="chips"><li>Open now</li><li>Quiz tonight</li><li>Garden</li><li>Dogs</li></ul>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="feature-art rise"><div class="phone"><img src="assets/screens/3-pub-page.jpg" alt="The Three Pigeons pub page in Pubward: photos, open until 9pm today, and a Thursday pub quiz." loading="lazy" width="1100" height="2390"></div></div>
+          <div class="rise">
+            <span class="num">2</span>
+            <h3>Know before you go.</h3>
+            <p>Real photos, today’s hours and when it shuts, quiz nights and what’s on. Then share it with your mates and tap Go for directions.</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="feature-art rise"><div class="phone"><img src="assets/screens/5-gardens-and-dogs.jpg" alt="Pubward listing pubs with beer gardens and pubs that welcome dogs." loading="lazy" width="1100" height="2390"></div></div>
+          <div class="rise">
+            <span class="num">3</span>
+            <h3>Sun’s out? Dog’s coming?</h3>
+            <p>Beer gardens and dog-friendly pubs get their own rows, each with what time it shuts and how far it is to walk.</p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="say" aria-label="Things people say">
+      <div class="wrap">
+        <p class="eyebrow rise">Coming to a group chat near you</p>
+        <div class="quotes">
+          <p class="rise">Heading Pubward.</p>
+          <p class="rise">Pubward at 7?</p>
+          <p class="rise">All signs point Pubward.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="where">
+      <div class="wrap">
+        <h2 class="rise">Where you can use it now</h2>
+        <p class="rise">We’re starting with a couple of places and doing them properly. Spot something wrong? Tell us from the pub’s page in a tap.</p>
+        <div class="post">
+          <div class="sign rise">Guildford<small>Live now</small></div>
+          <div class="sign rise">Central London<small>Live now</small></div>
+          <div class="sign rise">Your town<small>More to come</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="promise">
+      <div class="wrap">
+        <p class="eyebrow rise">The small print, but big</p>
+        <h2 class="rise">Just pubs. Nothing sneaky.</h2>
+        <div class="grid">
+          <div class="card rise"><b>Free.</b>The whole app, every pub. Nothing to pay for.</div>
+          <div class="card rise"><b>No account.</b>Open it and go. Nothing to sign up for.</div>
+          <div class="card rise"><b>No ads.</b>Nothing between you and the pubs.</div>
+        </div>
+        <div class="pubs rise" id="pubs">
+          <div>
+            <h3>Run a pub?</h3>
+            <p>Update your own photos and details. Email us from the pub’s address and we’ll send you a link to do it yourself.</p>
+          </div>
+          <a href="mailto:hello@eridianlabs.org?subject=My%20pub%20on%20Pubward">Get in touch</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <footer>
-    <p>18+. Drink responsibly.</p>
-    <p>
-      <a href="support/">Support</a> ·
-      <a href="legal/privacy.html">Privacy Policy</a> ·
-      <a href="legal/terms.html">Terms of Use</a> ·
-      <a href="mailto:hello@eridianlabs.org">hello@eridianlabs.org</a>
-    </p>
-    <p>Made by Eridian Labs.</p>
+    <div class="wrap">
+      <div>
+        <div class="big"><svg aria-hidden="true"><use href="#pint"/></svg>Pubward</div>
+        <p class="small">18+. Drink responsibly. Made by Eridian Labs.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="support/">Support</a>
+        <a href="legal/privacy.html">Privacy</a>
+        <a href="legal/terms.html">Terms</a>
+        <a href="mailto:hello@eridianlabs.org">hello@eridianlabs.org</a>
+      </nav>
+    </div>
   </footer>
+
+  <script>
+    (function () {
+      if (!('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('js');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.rise').forEach(function (el) { io.observe(el); });
+    })();
+  </script>
 </body>
 </html>
